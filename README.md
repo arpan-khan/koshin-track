@@ -28,7 +28,7 @@ Follow these steps to get the Manga Tracker running on your local machine.
 
 1.  **Clone the Repository:**
     ```bash
-    git clone https://github.com/your-username/koshin-track.git
+    git clone https://github.com/arpan-khan/koshin-track.git
     cd koshin-track
     ```
 
@@ -122,3 +122,4 @@ This project was developed with the assistance of an AI language model. The core
 
 
 This project is licensed under the MIT License. See the `LICENSE` file for more details.
+
