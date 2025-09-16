@@ -1,4 +1,4 @@
-# Local Manga Release Tracker
+# Koshin Track
 
 A personal, locally-hosted web application to track the latest chapter releases of your favorite manga and manhwa. This tool features a clean, modern interface with live search, chapter progress tracking, and advanced scraping capabilities for both static and dynamic websites.
 
@@ -119,5 +119,6 @@ For a detailed guide and a collection of working examples for popular sites (Asu
 This project was developed with the assistance of an AI language model. The core logic, application structure, frontend code, and debugging were created and refined through a collaborative process between the developer and the AI.
 
 ## License
+
 
 This project is licensed under the MIT License. See the `LICENSE` file for more details.
