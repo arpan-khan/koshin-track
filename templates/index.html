@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Koshin Track</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Koshin Track</h1>
+            <!-- NEW: Descriptive Tagline -->
+            <p class="tagline">Your personal, local dashboard for tracking the latest manga chapter releases.</p>
+        </header>
+
+        <main>
+            <!-- NEW: Search Bar Input Field -->
+            <input type="text" id="search-bar" placeholder="Search for a manga...">
+
+            <button id="check-all-btn">Check All Sources</button>
+            
+            <div class="backup-actions">
+                <button id="export-btn">Export Progress</button>
+                <label for="import-file" class="button">Import Progress</label>
+                <input type="file" id="import-file" style="display:none;" accept=".json">
+            </div>
+            
+            <div id="manga-list">
+                {% for manga in mangas %}
+                    {% set manga_id = loop.index0 %}
+                
+                <article class="manga-card" id="manga-{{ manga_id }}">
+                    
+                    <div class="manga-cover">
+                        {% if manga.cover_image.startswith('http') %}
+                            <img src="{{ manga.cover_image }}" alt="{{ manga.name }} Cover">
+                        {% else %}
+                            <img src="{{ url_for('static', filename=manga.cover_image) }}" alt="{{ manga.name }} Cover">
+                        {% endif %}
+                    </div>
+                    
+                    <div class="manga-details">
+                        <div class="manga-header">
+                            <h2>{{ manga.name }}</h2>
+                            <button class="check-manga-btn" data-manga-id="{{ manga_id }}">Check This Manga</button>
+                        </div>
+
+                        <ul class="source-list">
+                            {% for source in manga.sources %}
+                                {% set source_id = loop.index0 %}
+                            <li class="source-item">
+                                <div class="source-info">
+                                    <a href="{{ source.url }}" target="_blank" rel="noopener noreferrer">{{ source.site_name }}</a>
+                                    <div class="source-result" id="result-{{ manga_id }}-{{ source_id }}"></div>
+                                </div>
+                                <div class="source-actions">
+                                    <button class="check-source-btn" data-manga-id="{{ manga_id }}" data-source-id="{{ source_id }}">Check</button>
+                                </div>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                        
+                        <div class="notes-section">
+                            <div class="chapter-tracker">
+                                <label for="chapter-input-{{ manga_id }}">Last Chapter Read</label>
+                                <div class="chapter-controls">
+                                    <button class="chapter-btn minus" data-manga-id="{{ manga_id }}">-</button>
+                                    <input type="number" class="chapter-input" id="chapter-input-{{ manga_id }}" data-manga-id="{{ manga_id }}" min="0" placeholder="0">
+                                    <button class="chapter-btn plus" data-manga-id="{{ manga_id }}">+</button>
+                                </div>
+                            </div>
+                            <div class="notes-wrapper">
+                                <label for="note-{{ manga_id }}">General Notes</label>
+                                <textarea class="notes-textarea" id="note-{{ manga_id }}" data-manga-id="{{ manga_id }}" placeholder="e.g., Hiatus until Jan"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- NEW: SEARCH FILTER LOGIC ---
+            const searchBar = document.getElementById('search-bar');
+            const allMangaCards = document.querySelectorAll('.manga-card');
+
+            searchBar.addEventListener('input', () => {
+                const searchTerm = searchBar.value.toLowerCase();
+                
+                allMangaCards.forEach(card => {
+                    const mangaTitle = card.querySelector('h2').textContent.toLowerCase();
+                    if (mangaTitle.includes(searchTerm)) {
+                        // Use 'flex' because the manga card is a flex container
+                        card.style.display = 'flex';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+
+            // --- DATA MANAGEMENT (Loading and Saving) ---
+            function saveData(mangaId, key, value) {
+                localStorage.setItem(`manga-${key}-${mangaId}`, value);
+            }
+            function loadData() {
+                allMangaCards.forEach(card => {
+                    const mangaId = card.id.split('-')[1];
+                    const noteTextarea = document.getElementById(`note-${mangaId}`);
+                    const savedNote = localStorage.getItem(`manga-note-${mangaId}`);
+                    if (savedNote) noteTextarea.value = savedNote;
+                    const chapterInput = document.getElementById(`chapter-input-${mangaId}`);
+                    const savedChapter = localStorage.getItem(`manga-chapter-${mangaId}`);
+                    if (savedChapter) chapterInput.value = savedChapter;
+                });
+            }
+            loadData();
+
+            // --- EVENT LISTENERS for DATA INPUT ---
+            document.querySelectorAll('.notes-textarea').forEach(textarea => {
+                textarea.addEventListener('input', () => saveData(textarea.dataset.mangaId, 'note', textarea.value));
+            });
+            document.querySelectorAll('.chapter-input').forEach(input => {
+                input.addEventListener('input', () => saveData(input.dataset.mangaId, 'chapter', input.value));
+            });
+            document.querySelectorAll('.chapter-btn').forEach(button => {
+                button.addEventListener('click', () => {
+                    const mangaId = button.dataset.mangaId;
+                    const input = document.getElementById(`chapter-input-${mangaId}`);
+                    let currentValue = parseInt(input.value, 10) || 0;
+                    if (button.classList.contains('plus')) {
+                        currentValue++;
+                    } else if (button.classList.contains('minus') && currentValue > 0) {
+                        currentValue--;
+                    }
+                    input.value = currentValue;
+                    input.dispatchEvent(new Event('input'));
+                });
+            });
+
+            // --- IMPORT/EXPORT LOGIC ---
+            document.getElementById('export-btn').addEventListener('click', () => {
+                const backupData = { chapters: {}, notes: {} };
+                allMangaCards.forEach(card => {
+                    const mangaId = card.id.split('-')[1];
+                    backupData.chapters[mangaId] = document.getElementById(`chapter-input-${mangaId}`).value || '0';
+                    backupData.notes[mangaId] = document.getElementById(`note-${mangaId}`).value || '';
+                });
+                const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `manga_tracker_backup_${new Date().toISOString().slice(0,10)}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            });
+            document.getElementById('import-file').addEventListener('change', (event) => {
+                const file = event.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const data = JSON.parse(e.target.result);
+                        if (!data.chapters && !data.notes) throw new Error("Invalid backup file format.");
+                        if (data.chapters) {
+                            for (const mangaId in data.chapters) { saveData(mangaId, 'chapter', data.chapters[mangaId]); }
+                        }
+                        if (data.notes) {
+                            for (const mangaId in data.notes) { saveData(mangaId, 'note', data.notes[mangaId]); }
+                        }
+                        alert('Import successful! The page will now reload.');
+                        location.reload();
+                    } catch (error) {
+                        alert(`Error importing file: ${error.message}`);
+                    }
+                };
+                reader.readAsText(file);
+                event.target.value = '';
+            });
+
+            // --- SCRAPING LOGIC (NO CHANGES) ---
+            async function checkSource(mangaId, sourceId, button) {
+                const resultDiv = document.getElementById(`result-${mangaId}-${sourceId}`);
+                resultDiv.innerHTML = '<div class="spinner" style="width:16px; height:16px; border-width:2px; margin:0;"></div>';
+                button.disabled = true;
+                try {
+                    const response = await fetch(`/check/${mangaId}/${sourceId}`);
+                    const data = await response.json();
+                    if (!response.ok || data.error) { throw new Error(data.error || `HTTP error! Status: ${response.status}`); }
+                    resultDiv.textContent = data.latest_chapter;
+                    if (data.latest_chapter.includes("Failed") || data.latest_chapter.includes("Error")) {
+                        resultDiv.classList.add('error');
+                    } else {
+                        resultDiv.classList.remove('error');
+                    }
+                } catch (error) {
+                    console.error('Fetch error:', error);
+                    resultDiv.textContent = 'Check failed.';
+                    resultDiv.classList.add('error');
+                } finally {
+                    button.disabled = false;
+                }
+            }
+            document.querySelectorAll('.check-source-btn').forEach(button => {
+                button.addEventListener('click', () => {
+                    const mangaId = button.dataset.mangaId;
+                    const sourceId = button.dataset.sourceId;
+                    checkSource(mangaId, sourceId, button);
+                });
+            });
+            document.querySelectorAll('.check-manga-btn').forEach(button => {
+                button.addEventListener('click', () => {
+                    const mangaId = button.dataset.mangaId;
+                    const sourcesToCheck = document.querySelectorAll(`#manga-${mangaId} .check-source-btn`);
+                    sourcesToCheck.forEach(sourceButton => { if (!sourceButton.disabled) { sourceButton.click(); } });
+                });
+            });
+            document.getElementById('check-all-btn').addEventListener('click', () => {
+                document.querySelectorAll('.check-source-btn').forEach(button => { if (!button.disabled) { button.click(); } });
+            });
+        });
+    </script>
+</body>
+</html>

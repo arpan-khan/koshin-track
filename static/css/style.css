@@ -1,0 +1,403 @@
+/* --- CSS Variables for Easy Theming --- */
+:root {
+    --bg-color: #121212;
+    --primary-surface-color: #1e1e1e;
+    --secondary-surface-color: #2a2a2a;
+    --primary-accent-color: #0d6efd;
+    --secondary-accent-color: #198754;
+    --primary-text-color: #e0e0e0;
+    --heading-text-color: #ffffff;
+    --border-color: #3a3a3a;
+    --border-radius: 8px;
+    --box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--primary-text-color);
+    margin: 0;
+    padding: 2rem;
+    line-height: 1.6;
+}
+
+.container {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 1rem;
+}
+
+header h1 {
+    color: var(--heading-text-color);
+    font-size: 2.5rem;
+    font-weight: 600;
+}
+
+button {
+    font-size: 1rem;
+    padding: 12px 20px;
+    border: none;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    transition: background-color 0.2s ease-in-out, transform 0.1s ease;
+    font-weight: 500;
+}
+
+button:hover {
+    transform: translateY(-2px);
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+#check-all-btn {
+    display: block;
+    width: 100%;
+    margin-bottom: 2rem;
+    background-color: var(--secondary-accent-color);
+    color: white;
+    font-size: 1.1rem;
+    box-shadow: 0 2px 8px rgba(25, 135, 84, 0.3);
+}
+#check-all-btn:hover {
+    background-color: #156d44;
+}
+
+.check-single-btn {
+    background-color: var(--primary-accent-color);
+    color: white;
+}
+.check-single-btn:hover {
+    background-color: #0b5ed7;
+}
+
+
+.manga-card {
+    background-color: var(--primary-surface-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--box-shadow);
+    transition: border-color 0.2s ease;
+}
+
+.manga-card:hover {
+    border-color: var(--primary-accent-color);
+}
+
+.manga-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.2rem;
+}
+
+.manga-header h2 {
+    margin: 0;
+    color: var(--heading-text-color);
+    font-size: 1.5rem;
+}
+
+.sources-list {
+    margin-top: 0.5rem;
+    padding-left: 0;
+    list-style: none;
+    font-size: 0.9rem;
+    color: #9e9e9e;
+}
+
+.sources-list li::before {
+    content: '🔗';
+    margin-right: 8px;
+}
+
+.results {
+    margin-top: 1rem;
+    padding-left: 0.5rem;
+    border-left: 3px solid var(--border-color);
+}
+
+.results ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.results li {
+    padding: 0.5rem;
+    background-color: var(--secondary-surface-color);
+    margin-bottom: 0.5rem;
+    border-radius: 4px;
+}
+
+.results li strong {
+    color: var(--primary-accent-color);
+}
+
+.error {
+    color: #ff5252;
+    font-weight: bold;
+}
+
+.spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid var(--border-color);
+    border-top-color: var(--primary-accent-color);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 1rem auto;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.source-list {
+    margin: 1.5rem 0;
+    padding: 0;
+    list-style: none;
+}
+
+.source-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.8rem 1rem;
+    background-color: var(--secondary-surface-color);
+    border-radius: 6px;
+    margin-bottom: 0.5rem;
+}
+
+.source-info a {
+    color: var(--primary-text-color);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.2s;
+}
+
+.source-info a:hover {
+    color: var(--primary-accent-color);
+}
+
+.source-result {
+    font-size: 0.9rem;
+    color: #a0a0a0;
+    min-height: 1.2em; 
+}
+
+.source-actions button {
+    font-size: 0.8rem;
+    padding: 6px 12px;
+    background-color: #343a40;
+    color: var(--primary-text-color);
+    border: 1px solid var(--border-color);
+}
+
+.source-actions button:hover {
+    background-color: #495057;
+    border-color: #6c757d;
+}
+
+.notes-section {
+    margin-top: 1rem;
+}
+
+.notes-section label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    color: #a0a0a0;
+}
+
+.notes-textarea {
+    width: 100%;
+    min-height: 70px;
+    background-color: var(--secondary-surface-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    color: var(--primary-text-color);
+    padding: 0.8rem;
+    font-family: inherit;
+    font-size: 0.95rem;
+    resize: vertical;
+    box-sizing: border-box; 
+}
+
+.notes-textarea:focus {
+    outline: none;
+    border-color: var(--primary-accent-color);
+    box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.25);
+}
+
+.check-manga-btn {
+    background-color: var(--primary-accent-color);
+    color: white;
+    font-size: 0.9rem;
+    padding: 8px 16px;
+}
+
+.check-manga-btn:hover {
+    background-color: #0b5ed7;
+}
+
+
+.manga-card {
+    display: flex;
+    gap: 1.5rem; 
+    align-items: flex-start; 
+}
+
+.manga-cover {
+    flex: 0 0 180px; 
+    position: relative; 
+}
+
+.manga-cover img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: var(--border-radius);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+}
+
+.manga-details {
+    flex: 1; 
+    min-width: 0; 
+}
+
+.manga-header {
+    margin-bottom: 1rem;
+}
+
+/* --- New Styles for Split Notes/Tracker Section --- */
+
+/* Make the notes-section a flex container for the two columns */
+.notes-section {
+    display: flex;
+    gap: 1.5rem; /* Space between the two columns */
+    margin-top: 1.5rem;
+}
+
+/* Left Column: Chapter Tracker */
+.chapter-tracker {
+    flex: 0 0 200px; /* Don't grow, don't shrink, fixed width */
+}
+
+/* Right Column: General Notes */
+.notes-wrapper {
+    flex: 1; /* Grow to fill remaining space */
+    min-width: 0;
+}
+
+.notes-section label {
+    font-size: 0.9rem;
+    color: #a0a0a0;
+}
+
+/* Styles for the number input and its +/- buttons */
+.chapter-controls {
+    display: flex;
+    align-items: center;
+    margin-top: 0.5rem;
+}
+
+.chapter-input {
+    width: 100%;
+    text-align: center;
+    background-color: var(--secondary-surface-color);
+    border: 1px solid var(--border-color);
+    color: var(--primary-text-color);
+    font-size: 1.2rem;
+    font-weight: bold;
+    padding: 8px 4px;
+    border-radius: 6px;
+    -moz-appearance: textfield; /* Hides number arrows in Firefox */
+}
+
+.chapter-input::-webkit-outer-spin-button,
+.chapter-input::-webkit-inner-spin-button {
+    -webkit-appearance: none; /* Hides number arrows in Chrome/Safari */
+    margin: 0;
+}
+
+.chapter-btn {
+    padding: 8px 12px;
+    font-size: 1.2rem;
+    line-height: 1;
+    font-weight: bold;
+    background-color: #343a40;
+    color: var(--primary-text-color);
+    border: 1px solid var(--border-color);
+}
+.chapter-btn.minus {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+.chapter-btn.plus {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+}
+
+/* Styles for the global Import/Export buttons */
+.backup-actions {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.backup-actions button, .backup-actions label {
+    flex: 1;
+    text-align: center;
+    background-color: #495057;
+    color: white;
+    padding: 10px 15px;
+    font-size: 0.9rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+.backup-actions button:hover, .backup-actions label:hover {
+    background-color: #6c757d;
+}
+
+/* --- New Styles for Header Tagline --- */
+.tagline {
+    font-style: italic;
+    font-size: 1.1rem;
+    color: #a0a0a0;
+    margin: 0.5rem 0 0 0;
+    font-weight: 400;
+}
+
+/* --- New Styles for Search Bar --- */
+#search-bar {
+    width: 100%;
+    padding: 12px 15px;
+    margin-bottom: 1rem; /* Reduced margin to bring it closer to Check All btn */
+    background-color: var(--secondary-surface-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    color: var(--primary-text-color);
+    font-size: 1rem;
+    box-sizing: border-box;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+#search-bar:focus {
+    outline: none;
+    border-color: var(--primary-accent-color);
+    box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.25);
+}
